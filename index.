@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Món Quà Nhỏ Gửi Bạn ✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #070a14;
+      --bg-2: #11162b;
+      --bg-3: #191226;
+      --glass-bg: rgba(15, 20, 40, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(165deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    /* Bầu trời đêm đông chuyển sắc sâu */
+    .night-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(244, 114, 182, 0.13), transparent 40%),
+        radial-gradient(circle at 82% 25%, rgba(251, 191, 36, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 72%, rgba(99, 102, 241, 0.14), transparent 46%),
+        linear-gradient(165deg, #070a14 0%, #11162b 55%, #191226 100%);
+    }
+
+    /* Mặt đất phủ tuyết mềm ở đáy */
+    .snow-hill {
+      position: fixed;
+      left: -5%;
+      right: -5%;
+      bottom: -22px;
+      height: clamp(72px, 12vh, 116px);
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 55% at 24% 22%, rgba(255, 255, 255, 0.96) 0%, rgba(226, 238, 252, 0.88) 72%, transparent 100%),
+        radial-gradient(ellipse 72% 60% at 78% 26%, rgba(255, 255, 255, 0.95) 0%, rgba(219, 234, 254, 0.86) 74%, transparent 100%),
+        linear-gradient(180deg, #f8fafc 0%, #dbeafe 100%);
+      border-top-left-radius: 58% 30px;
+      border-top-right-radius: 62% 36px;
+      box-shadow: 0 -10px 35px rgba(244, 114, 182, 0.14);
+    }
+
+    /* Canvas tuyết rơi & bướm phát sáng */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Vùng sân khấu chính */
+    .main-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 3vw, 28px);
+      padding-bottom: clamp(54px, 10vh, 88px);
+    }
+
+    .screen {
+      width: 100%;
+      max-width: 720px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: screenEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes screenEnter {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Thẻ kính mờ sang trọng */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 25px 60px rgba(3, 6, 18, 0.68),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Viền thiệp lời chúc ánh vàng/hồng nhẹ */
+    .letter-panel {
+      background: linear-gradient(155deg, rgba(22, 24, 48, 0.82), rgba(16, 17, 36, 0.88));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(251, 207, 232, 0.28);
+      box-shadow:
+        0 26px 65px rgba(3, 5, 16, 0.72),
+        0 0 36px rgba(244, 114, 182, 0.12),
+        inset 0 1px 0 rgba(253, 230, 138, 0.25);
+    }
+
+    /* Chấm mật mã phát sáng */
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.04);
+      transition: all 0.22s ease;
+    }
+
+    .pin-dot.filled {
+      background: #f472b6;
+      border-color: #fbcfe8;
+      box-shadow: 0 0 14px rgba(244, 114, 182, 0.9), 0 0 4px #ffffff;
+      transform: scale(1.16);
+    }
+
+    .pin-dot.error {
+      background: #fb7185;
+      border-color: #fecdd3;
+      box-shadow: 0 0 14px rgba(251, 113, 133, 0.95);
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shakeX 0.36s ease;
+    }
+
+    /* Bàn phím số kính mờ */
+    .key-btn {
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #f8fafc;
+      font-size: 1.12rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.13s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .key-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(251, 207, 232, 0.42);
+      box-shadow: 0 6px 20px rgba(244, 114, 182, 0.16);
+    }
+
+    .key-btn:active {
+      transform: scale(0.92);
+      background: rgba(244, 114, 182, 0.24);
+    }
+
+    /* Con trỏ gõ chữ */
+    .cursor-bar {
+      display: inline-block;
+      width: 2px;
+      height: 1.08em;
+      background: #fbcfe8;
+      margin-left: 3px;
+      vertical-align: -0.14em;
+      animation: cursorBlink 0.85s infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Nút tiếp tục phát sáng nhẹ */
+    .glow-cta {
+      background: linear-gradient(135deg, #f9a8d4 0%, #fde68a 100%);
+      color: #181326;
+      box-shadow: 0 10px 28px rgba(244, 114, 182, 0.34), 0 0 18px rgba(253, 230, 138, 0.26);
+      transition: transform 0.18s ease, box-shadow 0.22s ease, opacity 0.35s ease;
+    }
+
+    .glow-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 34px rgba(244, 114, 182, 0.46), 0 0 24px rgba(253, 230, 138, 0.36);
+    }
+
+    .glow-cta:active {
+      transform: scale(0.96);
+    }
+
+    /* Sân khấu cụm 10 ảnh hình trái tim */
+    .heart-wrap {
+      animation: heartFloat 4.2s ease-in-out infinite;
+    }
+
+    @keyframes heartFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.015); }
+    }
+
+    .heart-canvas-box {
+      position: relative;
+      width: min(88vw, 410px);
+      height: min(76vw, 358px);
+      max-height: 48vh;
+      margin: 0 auto;
+    }
+
+    /* Từng ô ảnh kiểu Polaroid bo góc viền sáng mềm */
+    .polaroid-slot {
+      position: absolute;
+      width: clamp(54px, 14.6vw, 76px);
+      height: clamp(62px, 16.4vw, 85px);
+      padding: 4px 4px 11px 4px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(253, 242, 248, 0.92) 100%);
+      border-radius: 13px;
+      box-shadow:
+        0 10px 24px rgba(4, 7, 20, 0.62),
+        0 0 14px rgba(244, 114, 182, 0.34);
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      cursor: pointer;
+      transition:
+        transform 0.56s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.42s ease,
+        box-shadow 0.24s ease;
+    }
+
+    .polaroid-slot.shown {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1) rotate(var(--tilt, 0deg));
+    }
+
+    .polaroid-slot.shown:hover {
+      transform: translate(-50%, -50%) scale(1.16) rotate(0deg);
+      z-index: 25;
+      box-shadow:
+        0 16px 34px rgba(244, 114, 182, 0.48),
+        0 0 22px rgba(253, 230, 138, 0.55);
+    }
+
+    .polaroid-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9px;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Nút âm thanh góc trên phải */
+    .music-toggle {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 35;
+      padding: 8px 13px;
+      border-radius: 9999px;
+      background: rgba(15, 20, 40, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+      font-size: 0.76rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .music-toggle:hover {
+      background: rgba(30, 36, 68, 0.85);
+      border-color: rgba(251, 207, 232, 0.42);
+    }
+
+    /* Nút tùy chỉnh ẩn mờ tinh tế ở góc dưới cùng bên phải */
+    .stealth-edit-btn {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      z-index: 35;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: rgba(15, 20, 40, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      opacity: 0.25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.25s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .stealth-edit-btn:hover,
+    .stealth-edit-btn:focus-visible {
+      opacity: 0.95;
+      transform: scale(1.06);
+      background: rgba(30, 36, 68, 0.92);
+    }
+
+    /* Modal Lightbox & Modal Tùy chỉnh */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 7, 18, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: screenEnter 0.25s ease forwards;
+    }
+
+    /* Toast thông báo nhỏ */
+    .mini-toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background: rgba(17, 23, 46, 0.94);
+      border: 1px solid rgba(251, 207, 232, 0.35);
+      color: #fdf2f8;
+      font-size: 0.8rem;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+
+    .mini-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Nền đêm đông & tuyết đáy -->
+  <div class="night-backdrop" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div class="snow-hill" aria-hidden="true"></div>
+
+  <!-- Thông báo nổi nhẹ -->
+  <div id="toast" class="mini-toast" role="status" aria-live="polite"></div>
+
+  <!-- Nút bật/tắt nhạc hộp nhạc Giáng sinh -->
+  <button type="button" id="btn-music" class="music-toggle" aria-label="Bật hoặc tắt nhạc nền">
+    <span id="music-icon">🔇</span>
+    <span id="music-label">Bật nhạc</span>
+  </button>
+
+  <!-- Sân khấu chính -->
+  <main class="main-stage">
+    <!-- MÀN HÌNH 1: KHÓA MẬT MÃ (KEYPAD) -->
+    <section id="screen-lock" class="screen active" aria-label="Màn hình khóa mật mã">
+      <div id="lock-box" class="glass-panel w-full max-w-xs sm:max-w-sm rounded-3xl p-6 sm:p-7 text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-pink-400/15 border border-pink-300/30 text-pink-200 mb-3">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+
+        <h1 id="lock-recipient-title" class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+          Gửi Ngọc Trang
+        </h1>
+        <p id="lock-hint-subtitle" class="text-xs sm:text-sm text-slate-300/85 mt-1.5 leading-relaxed">
+          Nhập mật mã để mở quà (Gợi ý: 1303 hoặc 1225)
+        </p>
+
+        <!-- 4 chấm tròn hiển thị trạng thái mật mã -->
+        <div id="pin-dots" class="flex items-center justify-center gap-3.5 my-5" aria-label="4 chữ số mật mã">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+
+        <p id="lock-error-msg" class="text-xs text-rose-300 min-h-[18px] mb-2.5 font-medium"></p>
+
+        <!-- Bàn phím số 0-9 -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <button type="button" class="key-btn" data-digit="1">1</button>
+          <button type="button" class="key-btn" data-digit="2">2</button>
+          <button type="button" class="key-btn" data-digit="3">3</button>
+          <button type="button" class="key-btn" data-digit="4">4</button>
+          <button type="button" class="key-btn" data-digit="5">5</button>
+          <button type="button" class="key-btn" data-digit="6">6</button>
+          <button type="button" class="key-btn" data-digit="7">7</button>
+          <button type="button" class="key-btn" data-digit="8">8</button>
+          <button type="button" class="key-btn" data-digit="9">9</button>
+
+          <button type="button" id="btn-backspace" class="key-btn text-xs sm:text-sm font-medium text-slate-300" aria-label="Xóa một số">
+            Xóa
+          </button>
+          <button type="button" class="key-btn" data-digit="0">0</button>
+          <button type="button" id="btn-unlock-submit" class="key-btn text-xs sm:text-sm font-semibold text-amber-200" aria-label="Mở khóa">
+            Mở khóa
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: THƯ CHÚC GÕ CHỮ (TYPEWRITER LETTER) -->
+    <section id="screen-letter" class="screen" aria-label="Thư chúc mùa đông">
+      <div
+        id="letter-card"
+        class="letter-panel w-full max-w-lg rounded-3xl p-6 sm:p-8 text-left cursor-pointer"
+        title="Chạm vào thiệp để hiện nhanh toàn bộ lời chúc"
+      >
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-300/15 text-amber-200 border border-amber-200/25">
+            ✨ Thư gửi riêng bạn
+          </span>
+          <span id="letter-skip-hint" class="text-[11px] text-slate-400">
+            Chạm vào thiệp để đọc nhanh
+          </span>
+        </div>
+
+        <h2 id="letter-greeting" class="text-lg sm:text-xl font-bold text-pink-100 mb-3">
+          Gửi Ngọc Trang,
+        </h2>
+
+        <div class="min-h-[148px] sm:min-h-[168px] text-sm sm:text-base leading-relaxed text-slate-100/95 whitespace-pre-line">
+          <span id="letter-typed"></span><span id="letter-cursor" class="cursor-bar"></span>
+        </div>
+
+        <div id="letter-footer" class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3 opacity-0 pointer-events-none transition-opacity duration-500">
+          <span class="text-xs text-slate-300/80">
+            Còn một điều bất ngờ nhỏ phía sau...
+          </span>
+          <button
+            type="button"
+            id="btn-next-heart"
+            class="glow-cta px-5 py-2.5 rounded-2xl font-semibold text-sm cursor-pointer"
+          >
+            Tiếp tục →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: TRÁI TIM 10 ẢNH & CHỮ KÝ -->
+    <section id="screen-heart" class="screen" aria-label="Trái tim 10 ảnh kỷ niệm">
+      <div class="w-full flex flex-col items-center text-center">
+        <p class="text-xs sm:text-sm text-pink-200/90 font-medium tracking-wide mb-2">
+          Chạm vào từng bức ảnh để xem kỷ niệm ✨
+        </p>
+
+        <!-- Cụm 10 ảnh xếp hình trái tim -->
+        <div class="heart-wrap w-full">
+          <div id="heart-box" class="heart-canvas-box" aria-label="Trái tim 10 ảnh"></div>
+        </div>
+
+        <!-- Chữ ký người gửi & nút Xem lại tinh gọn -->
+        <div class="mt-3 sm:mt-4 flex flex-col items-center gap-2">
+          <p id="heart-signature" class="text-sm sm:text-base font-medium text-amber-100/95 italic">
+            — Từ người luôn thương bạn ❄️
+          </p>
+          <button
+            type="button"
+            id="btn-replay-all"
+            class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-xs text-slate-200 transition cursor-pointer"
+          >
+            ↺ Xem lại
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Nút chỉnh sửa Tên & Lời chúc rất mờ ở góc dưới cùng bên phải -->
+  <button
+    type="button"
+    id="btn-stealth-edit"
+    class="stealth-edit-btn"
+    title="Tùy chỉnh tên & lời chúc"
+    aria-label="Tùy chỉnh tên và lời chúc"
+  >
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path d="M12 20h9"></path>
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+    </svg>
+  </button>
+
+  <!-- MODAL LIGHTBOX XEM PHÓNG TO TỪNG ẢNH -->
+  <div id="lightbox-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="glass-panel w-full max-w-sm sm:max-w-md rounded-3xl p-4 sm:p-5 text-center">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span id="lb-title" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-pink-400/15 text-pink-200 border border-pink-300/25">
+          Kỷ niệm 1 / 10
+        </span>
+        <button
+          type="button"
+          id="btn-lb-close"
+          class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition"
+          aria-label="Đóng ảnh"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="w-full aspect-square rounded-2xl overflow-hidden bg-slate-950/75 border border-white/15">
+        <img id="lb-image" src="" alt="" class="w-full h-full object-cover" />
+      </div>
+
+      <p id="lb-caption" class="mt-3 text-sm text-slate-100 leading-relaxed min-h-[24px]"></p>
+
+      <div class="mt-4 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          id="btn-lb-prev"
+          class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium text-white cursor-pointer transition"
+        >
+          ← Trước
+        </button>
+        <button
+          type="button"
+          id="btn-lb-next"
+          class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium text-white cursor-pointer transition"
+        >
+          Sau →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TÙY CHỈNH TÊN & LỜI CHÚC (DÀNH CHO NGƯỜI GỬI) -->
+  <div id="customizer-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="customizer-title">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 max-h-[88vh] flex flex-col text-left">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 id="customizer-title" class="text-base sm:text-lg font-bold text-white">
+            Tùy chỉnh tên & lời chúc
+          </h3>
+          <p class="text-xs text-slate-300/80">
+            Lưu nhanh trên trình duyệt hoặc sao chép đoạn CONFIG để dán vào code.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="btn-close-customizer"
+          class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition"
+          aria-label="Đóng bảng tùy chỉnh"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3 overflow-y-auto custom-scroll pr-1 py-1 text-xs sm:text-sm">
+        <div>
+          <label for="inp-recipient" class="block text-slate-200 font-medium mb-1">Tên người nhận</label>
+          <input
+            id="inp-recipient"
+            type="text"
+            class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-white focus:outline-none focus:border-pink-300"
+            placeholder="Ví dụ: Ngọc Trang"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inp-passcodes" class="block text-slate-200 font-medium mb-1">Mật mã (cách nhau dấu phẩy)</label>
+            <input
+              id="inp-passcodes"
+              type="text"
+              class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-white focus:outline-none focus:border-pink-300"
+              placeholder="1303, 1225"
+            />
+          </div>
+          <div>
+            <label for="inp-hint" class="block text-slate-200 font-medium mb-1">Dòng gợi ý mật mã</label>
+            <input
+              id="inp-hint"
+              type="text"
+              class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-white focus:outline-none focus:border-pink-300"
+              placeholder="Nhập mật mã để mở quà (Gợi ý: 1303 hoặc 1225)"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="inp-message" class="block text-slate-200 font-medium mb-1">Nội dung lời chúc</label>
+          <textarea
+            id="inp-message"
+            rows="4"
+            class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-white focus:outline-none focus:border-pink-300 leading-relaxed"
+            placeholder="Nhập lời chúc gửi người nhận..."
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="inp-signature" class="block text-slate-200 font-medium mb-1">Chữ ký người gửi (dưới trái tim)</label>
+          <input
+            id="inp-signature"
+            type="text"
+            class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-white focus:outline-none focus:border-pink-300"
+            placeholder="— Từ người luôn thương bạn ❄️"
+          />
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          id="btn-reset-config"
+          class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/18 text-xs text-slate-300 cursor-pointer transition"
+        >
+          Mặc định code
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="btn-copy-config"
+            class="px-3.5 py-2 rounded-xl bg-amber-300/20 hover:bg-amber-300/30 border border-amber-200/30 text-xs font-semibold text-amber-100 cursor-pointer transition"
+          >
+            Copy CONFIG dán vào code
+          </button>
+          <button
+            type="button"
+            id="btn-save-config"
+            class="glow-cta px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+          >
+            Áp dụng ngay
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       KHỐI CẤU HÌNH CHÍNH (BẠN TỰ CHỈNH SỬA TÊN, MẬT MÃ, LỜI CHÚC & 10 LINK ẢNH TẠI ĐÂY)
+       ========================================================================= */
+    const CONFIG = {
+      // 1. Tên người nhận hiển thị ở màn hình khóa và đầu lá thư
+      recipientName: "Ngọc Trang",
+
+      // 2. Danh sách mật mã 4 chữ số hợp lệ để mở khóa
+      passcodes: ["1303", "1225"],
+
+      // 3. Dòng gợi ý mật mã hiển thị dưới tên người nhận
+      passcodeHint: "Nhập mật mã để mở quà (Gợi ý: 1303 hoặc 1225)",
+
+      // 4. Nội dung lời chúc chạy hiệu ứng gõ từng chữ
+      message:
+        "Giữa mùa đông se lạnh và những bông tuyết rơi nhẹ ngoài khung cửa, " +
+        "chúc cậu luôn bình yên, rạng rỡ và giữ mãi nụ cười thật tươi trên môi.\n\n" +
+        "Cảm ơn cậu đã xuất hiện và làm cho những ngày bình thường trở nên thật đặc biệt. " +
+        "Hy vọng mọi điều dịu dàng nhất sẽ luôn tìm đến với cậu trong mùa lễ hội này và cả những ngày sau nữa ✨",
+
+      // 5. Chữ ký người gửi hiển thị bên dưới trái tim 10 ảnh
+      signature: "— Gửi cậu từ người luôn trân trọng từng khoảnh khắc bên cậu ❄️",
+
+      // 6. Danh sách ĐÚNG 10 ẢNH xếp thành hình trái tim.
+      // Bạn chỉ cần thay đường dẫn trong thuộc tính `url` (ví dụ: "images/anh1.jpg" hoặc link ảnh online)
+      // và chỉnh lại lời chú thích `caption` cho từng bức ảnh.
+      // Nếu file cục bộ chưa tồn tại, web sẽ tự động hiển thị ảnh mẫu lãng mạn dự phòng để không bị lỗi vỡ hình.
+      photos: [
+        { url: "images/anh1.jpg", caption: "Kỷ niệm 01 • Khoảnh khắc đầu tiên thật đáng nhớ" },
+        { url: "images/anh2.jpg", caption: "Kỷ niệm 02 • Nụ cười làm ấm cả một ngày đông" },
+        { url: "images/anh3.jpg", caption: "Kỷ niệm 03 • Những buổi chiều bình yên bên nhau" },
+        { url: "images/anh4.jpg", caption: "Kỷ niệm 04 • Ánh mắt rạng rỡ như sao trời" },
+        { url: "images/anh5.jpg", caption: "Kỷ niệm 05 • Một góc nhỏ lưu giữ niềm vui" },
+        { url: "images/anh6.jpg", caption: "Kỷ niệm 06 • Đi qua những con phố đầy ánh đèn" },
+        { url: "images/anh7.jpg", caption: "Kỷ niệm 07 • Điều giản dị nhưng khiến lòng nhẹ nhõm" },
+        { url: "images/anh8.jpg", caption: "Kỷ niệm 08 • Chúc cậu luôn hạnh phúc như khoảnh khắc này" },
+        { url: "images/anh9.jpg", caption: "Kỷ niệm 09 • Thêm một mùa lễ hội thật trọn vẹn" },
+        { url: "images/anh10.jpg", caption: "Kỷ niệm 10 • Mảnh ghép cuối cùng trọn vẹn hình trái tim" }
+      ]
+    };
+    /* =========================================================================
+       KẾT THÚC KHỐI CẤU HÌNH — PHẦN LOGIC XỬ LÝ BÊN DƯỚI
+       ========================================================================= */
+
+    const STORAGE_KEY = "winter_heart_gift_custom_v1";
+
+    // Tạo ảnh SVG lãng mạn dự phòng tự động khi chưa có file ảnh cục bộ
+    function buildFallbackSvg(index) {
+      const palettes = [
+        ["#ec4899", "#311042", "Khoảnh Khắc 01"],
+        ["#f43f5e", "#1e1b4b", "Nụ Cười 02"],
+        ["#8b5cf6", "#172554", "Bình Yên 03"],
+        ["#f59e0b", "#451a03", "Ánh Sao 04"],
+        ["#06b6d4", "#0f172a", "Mùa Đông 05"],
+        ["#e879f9", "#3b0764", "Phố Đêm 06"],
+        ["#fb7185", "#4c0519", "Dịu Dàng 07"],
+        ["#38bdf8", "#1e293b", "Rạng Rỡ 08"],
+        ["#c084fc", "#2e1065", "Lễ Hội 09"],
+        ["#fda4af", "#500724", "Trái Tim 10"]
+      ];
+      const [c1, c2, label] = palettes[index % palettes.length];
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+          <defs>
+            <linearGradient id="bg${index}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="420" height="420" fill="url(#bg${index})"/>
+          <circle cx="95" cy="90" r="65" fill="#ffffff" fill-opacity="0.14"/>
+          <circle cx="340" cy="335" r="85" fill="#fde68a" fill-opacity="0.12"/>
+          <path d="M210 278 C210 278 122 218 122 162 C122 132 146 112 174 112 C192 112 204 122 210 133 C216 122 228 112 246 112 C274 112 298 132 298 162 C298 218 210 278 210 278 Z" fill="#ffffff" fill-opacity="0.24"/>
+          <text x="210" y="205" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700">${label}</text>
+          <text x="210" y="236" text-anchor="middle" fill="#fdf2f8" fill-opacity="0.88" font-family="Inter, Arial, sans-serif" font-size="14">Thay ảnh tại CONFIG.photos[${index}]</text>
+        </svg>
+      `.trim();
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    // Tọa độ cân đối cho đúng 10 khung ảnh xếp hình trái tim + góc nghiêng Polaroid nhẹ
+    const HEART_LAYOUT_10 = [
+      { x: 31, y: 23, tilt: -5 }, // 1. Đỉnh trái
+      { x: 69, y: 23, tilt: 5 },  // 2. Đỉnh phải
+      { x: 16, y: 39, tilt: -7 }, // 3. Vai trái
+      { x: 50, y: 34, tilt: 2 },  // 4. Điểm lõm trung tâm
+      { x: 84, y: 39, tilt: 7 },  // 5. Vai phải
+      { x: 24, y: 57, tilt: -4 }, // 6. Thân trái
+      { x: 76, y: 57, tilt: 4 },  // 7. Thân phải
+      { x: 36, y: 74, tilt: -3 }, // 8. Vạt dưới trái
+      { x: 64, y: 74, tilt: 3 },  // 9. Vạt dưới phải
+      { x: 50, y: 89, tilt: 0 }   // 10. Đỉnh nhọn đáy trái tim
+    ];
+
+    // Trạng thái hiện tại (ưu tiên bản lưu nhanh trên trình duyệt nếu người gửi vừa chỉnh)
+    let activeConfig = cloneDefaultConfig();
+    loadSavedOverrides();
+
+    function cloneDefaultConfig() {
+      return {
+        recipientName: CONFIG.recipientName,
+        passcodes: Array.isArray(CONFIG.passcodes) ? [...CONFIG.passcodes] : ["1303", "1225"],
+        passcodeHint: CONFIG.passcodeHint,
+        message: CONFIG.message,
+        signature: CONFIG.signature,
+        photos: CONFIG.photos.slice(0, 10).map((p) => ({ ...p }))
+      };
+    }
+
+    function loadSavedOverrides() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (typeof parsed.recipientName === "string" && parsed.recipientName.trim()) {
+            activeConfig.recipientName = parsed.recipientName.trim();
+          }
+          if (Array.isArray(parsed.passcodes) && parsed.passcodes.length > 0) {
+            activeConfig.passcodes = parsed.passcodes;
+          }
+          if (typeof parsed.passcodeHint === "string") {
+            activeConfig.passcodeHint = parsed.passcodeHint;
+          }
+          if (typeof parsed.message === "string" && parsed.message.trim()) {
+            activeConfig.message = parsed.message;
+          }
+          if (typeof parsed.signature === "string") {
+            activeConfig.signature = parsed.signature;
+          }
+        }
+      } catch (e) {
+        // Bỏ qua nếu trình duyệt chặn localStorage
+      }
+    }
+
+    // Phần tử DOM
+    const screens = {
+      lock: document.getElementById("screen-lock"),
+      letter: document.getElementById("screen-letter"),
+      heart: document.getElementById("screen-heart")
+    };
+    const lockRecipientTitle = document.getElementById("lock-recipient-title");
+    const lockHintSubtitle = document.getElementById("lock-hint-subtitle");
+    const lockErrorMsg = document.getElementById("lock-error-msg");
+    const lockBox = document.getElementById("lock-box");
+    const pinDots = document.querySelectorAll(".pin-dot");
+
+    const letterCard = document.getElementById("letter-card");
+    const letterGreeting = document.getElementById("letter-greeting");
+    const letterTyped = document.getElementById("letter-typed");
+    const letterCursor = document.getElementById("letter-cursor");
+    const letterFooter = document.getElementById("letter-footer");
+    const letterSkipHint = document.getElementById("letter-skip-hint");
+
+    const heartBox = document.getElementById("heart-box");
+    const heartSignature = document.getElementById("heart-signature");
+    const toastEl = document.getElementById("toast");
+
+    let currentScreen = "lock";
+    let enteredPin = "";
+    let typingTimer = null;
+    let isTyping = false;
+    let heartTimers = [];
+    let currentLightboxIdx = 0;
+
+    // Đồng bộ nội dung chữ từ activeConfig lên giao diện
+    function applyConfigToUI() {
+      document.title = `Gửi ${activeConfig.recipientName} ✨`;
+      lockRecipientTitle.textContent = `Gửi ${activeConfig.recipientName}`;
+      lockHintSubtitle.textContent = activeConfig.passcodeHint;
+      letterGreeting.textContent = `Gửi ${activeConfig.recipientName},`;
+      heartSignature.textContent = activeConfig.signature;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function switchScreen(target) {
+      if (!screens[target]) return;
+      currentScreen = target;
+      Object.keys(screens).forEach((key) => {
+        screens[key].classList.toggle("active", key === target);
+      });
+
+      if (target === "letter") {
+        startLetterTypewriter();
+      } else {
+        clearTimeout(typingTimer);
+        isTyping = false;
+      }
+
+      if (target === "heart") {
+        buildHeartGallery(true);
+      } else {
+        heartTimers.forEach((id) => clearTimeout(id));
+        heartTimers = [];
+      }
+    }
+
+    /* =========================================================================
+       NHẠC NỀN HỘP NHẠC GIÁNG SINH ÊM DỊU (WEB AUDIO API)
+       ========================================================================= */
+    let audioCtx = null;
+    let musicPlaying = false;
+    let melodyTimer = null;
+    let noteStep = 0;
+
+    // Giai điệu nhẹ nhàng kiểu hộp nhạc (Jingle Bells / Winter Music Box)
+    const MUSIC_BOX_NOTES = [
+      { f: 659.25, d: 0.34 }, { f: 659.25, d: 0.34 }, { f: 659.25, d: 0.68 },
+      { f: 659.25, d: 0.34 }, { f: 659.25, d: 0.34 }, { f: 659.25, d: 0.68 },
+      { f: 659.25, d: 0.34 }, { f: 783.99, d: 0.34 }, { f: 523.25, d: 0.48 }, { f: 587.33, d: 0.24 },
+      { f: 659.25, d: 1.1 },
+      { f: 698.46, d: 0.34 }, { f: 698.46, d: 0.34 }, { f: 698.46, d: 0.48 }, { f: 698.46, d: 0.24 },
+      { f: 698.46, d: 0.34 }, { f: 659.25, d: 0.34 }, { f: 659.25, d: 0.34 }, { f: 659.25, d: 0.34 },
+      { f: 659.25, d: 0.34 }, { f: 587.33, d: 0.34 }, { f: 587.33, d: 0.34 }, { f: 659.25, d: 0.34 },
+      { f: 587.33, d: 0.68 }, { f: 783.99, d: 0.68 }
+    ];
+
+    function playBellTone(freq, duration) {
+      if (!audioCtx || !musicPlaying) return;
+      const now = audioCtx.currentTime;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(freq, now);
+
+      osc2.type = "triangle";
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      const overtoneGain = audioCtx.createGain();
+      overtoneGain.gain.setValueAtTime(0.14, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 1.45);
+
+      osc1.connect(gain);
+      osc2.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration * 1.5);
+      osc2.stop(now + duration * 1.5);
+    }
+
+    function scheduleNextNote() {
+      if (!musicPlaying) return;
+      const note = MUSIC_BOX_NOTES[noteStep % MUSIC_BOX_NOTES.length];
+      playBellTone(note.f, note.d);
+      noteStep++;
+      melodyTimer = setTimeout(scheduleNextNote, note.d * 1000);
+    }
+
+    function startMusicBox(silentAuto = false) {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        if (!musicPlaying) {
+          musicPlaying = true;
+          updateMusicButtonUI();
+          scheduleNextNote();
+        }
+      } catch (e) {
+        if (!silentAuto) showToast("Trình duyệt chưa hỗ trợ phát âm thanh.");
+      }
+    }
+
+    function stopMusicBox() {
+      musicPlaying = false;
+      clearTimeout(melodyTimer);
+      updateMusicButtonUI();
+    }
+
+    function updateMusicButtonUI() {
+      document.getElementById("music-icon").textContent = musicPlaying ? "🎵" : "🔇";
+      document.getElementById("music-label").textContent = musicPlaying ? "Đang phát" : "Bật nhạc";
+    }
+
+    document.getElementById("btn-music").addEventListener("click", () => {
+      if (musicPlaying) stopMusicBox();
+      else startMusicBox(false);
+    });
+
+    /* =========================================================================
+       MÀN HÌNH 1: KHÓA MẬT MÃ (KEYPAD)
+       ========================================================================= */
+    function renderPinDots(mode = "normal") {
+      pinDots.forEach((dot, i) => {
+        dot.classList.remove("filled", "error");
+        if (mode === "error" && i < enteredPin.length) {
+          dot.classList.add("error");
+        } else if (i < enteredPin.length) {
+          dot.classList.add("filled");
+        }
+      });
+    }
+
+    function verifyPasscode() {
+      const validCodes = activeConfig.passcodes.map((c) => String(c).trim());
+      if (validCodes.includes(enteredPin)) {
+        // Tự động bật hộp nhạc nhẹ nhàng khi người nhận tương tác mở khóa
+        if (!musicPlaying) startMusicBox(true);
+
+        setTimeout(() => {
+          enteredPin = "";
+          renderPinDots();
+          lockErrorMsg.textContent = "";
+          switchScreen("letter");
+        }, 280);
+      } else {
+        renderPinDots("error");
+        lockErrorMsg.textContent = "Mật mã chưa đúng rồi, thử lại nhé!";
+        lockBox.classList.remove("shake");
+        void lockBox.offsetWidth;
+        lockBox.classList.add("shake");
+        setTimeout(() => {
+          enteredPin = "";
+          renderPinDots();
+        }, 420);
+      }
+    }
+
+    function inputDigit(digit) {
+      if (enteredPin.length >= 4) return;
+      lockErrorMsg.textContent = "";
+      enteredPin += digit;
+      renderPinDots("normal");
+      if (enteredPin.length === 4) {
+        verifyPasscode();
+      }
+    }
+
+    document.querySelectorAll(".key-btn[data-digit]").forEach((btn) => {
+      btn.addEventListener("click", () => inputDigit(btn.dataset.digit));
+    });
+
+    document.getElementById("btn-backspace").addEventListener("click", () => {
+      enteredPin = enteredPin.slice(0, -1);
+      lockErrorMsg.textContent = "";
+      renderPinDots("normal");
+    });
+
+    document.getElementById("btn-unlock-submit").addEventListener("click", () => {
+      if (enteredPin.length < 4) {
+        const defaultFirst = String(activeConfig.passcodes[0] || "1225").slice(0, 4);
+        enteredPin = defaultFirst;
+        renderPinDots("normal");
+      }
+      verifyPasscode();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (document.getElementById("customizer-modal").classList.contains("open")) return;
+
+      if (document.getElementById("lightbox-modal").classList.contains("open")) {
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") moveLightbox(-1);
+        if (e.key === "ArrowRight") moveLightbox(1);
+        return;
+      }
+
+      if (currentScreen === "lock") {
+        if (/^[0-9]$/.test(e.key)) inputDigit(e.key);
+        else if (e.key === "Backspace") {
+          enteredPin = enteredPin.slice(0, -1);
+          renderPinDots();
+        }
+      }
+    });
+
+    /* =========================================================================
+       MÀN HÌNH 2: THƯ CHÚC GÕ CHỮ (TYPEWRITER LETTER)
+       ========================================================================= */
+    function finishLetterImmediately() {
+      clearTimeout(typingTimer);
+      isTyping = false;
+      letterTyped.textContent = activeConfig.message;
+      letterFooter.classList.remove("opacity-0", "pointer-events-none");
+      letterSkipHint.textContent = "Đã hiện trọn lời chúc ✨";
+    }
+
+    function startLetterTypewriter() {
+      clearTimeout(typingTimer);
+      const fullText = activeConfig.message;
+      letterTyped.textContent = "";
+      letterFooter.classList.add("opacity-0", "pointer-events-none");
+      letterSkipHint.textContent = "Chạm vào thiệp để đọc nhanh";
+      isTyping = true;
+      let idx = 0;
+
+      function step() {
+        if (idx < fullText.length) {
+          const ch = fullText.charAt(idx);
+          letterTyped.textContent += ch;
+          idx++;
+          let wait = 32;
+          if (ch === "." || ch === "!" || ch === "?") wait = 190;
+          else if (ch === ",") wait = 100;
+          else if (ch === "\n") wait = 220;
+          typingTimer = setTimeout(step, wait);
+        } else {
+          finishLetterImmediately();
+        }
+      }
+
+      step();
+    }
+
+    letterCard.addEventListener("click", (e) => {
+      if (e.target.closest("#btn-next-heart")) return;
+      if (isTyping) {
+        finishLetterImmediately();
+      }
+    });
+
+    document.getElementById("btn-next-heart").addEventListener("click", () => {
+      switchScreen("heart");
+    });
+
+    /* =========================================================================
+       MÀN HÌNH 3: TRÁI TIM 10 ẢNH & LIGHTBOX
+       ========================================================================= */
+    function buildHeartGallery(stagger = true) {
+      heartTimers.forEach((id) => clearTimeout(id));
+      heartTimers = [];
+      heartBox.innerHTML = "";
+
+      const list = activeConfig.photos.slice(0, 10);
+      list.forEach((item, index) => {
+        const pos = HEART_LAYOUT_10[index];
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "polaroid-slot";
+        card.style.left = `${pos.x}%`;
+        card.style.top = `${pos.y}%`;
+        card.style.setProperty("--tilt", `${pos.tilt}deg`);
+        card.setAttribute("aria-label", `Xem kỷ niệm ${index + 1}`);
+
+        const img = document.createElement("img");
+        img.src = item.url;
+        img.alt = item.caption || `Kỷ niệm ${index + 1}`;
+        // Tự động chuyển sang ảnh SVG lãng mạn nếu đường dẫn cục bộ chưa có tệp
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = buildFallbackSvg(index);
+        };
+
+        card.appendChild(img);
+        card.addEventListener("click", () => openLightbox(index));
+        heartBox.appendChild(card);
+
+        if (stagger) {
+          const tid = setTimeout(() => {
+            card.classList.add("shown");
+          }, 90 + index * 105);
+          heartTimers.push(tid);
+        } else {
+          card.classList.add("shown");
+        }
+      });
+    }
+
+    document.getElementById("btn-replay-all").addEventListener("click", () => {
+      enteredPin = "";
+      renderPinDots();
+      switchScreen("lock");
+    });
+
+    // Lightbox phóng to từng ảnh
+    const lightboxModal = document.getElementById("lightbox-modal");
+    const lbTitle = document.getElementById("lb-title");
+    const lbImage = document.getElementById("lb-image");
+    const lbCaption = document.getElementById("lb-caption");
+
+    function renderLightbox() {
+      const total = Math.min(10, activeConfig.photos.length);
+      const photo = activeConfig.photos[currentLightboxIdx];
+      if (!photo) return;
+      lbTitle.textContent = `Kỷ niệm ${currentLightboxIdx + 1} / ${total}`;
+      lbCaption.textContent = photo.caption || "";
+      lbImage.onerror = function () {
+        this.onerror = null;
+        this.src = buildFallbackSvg(currentLightboxIdx);
+      };
+      lbImage.src = photo.url;
+      lbImage.alt = photo.caption || `Kỷ niệm ${currentLightboxIdx + 1}`;
+    }
+
+    function openLightbox(index) {
+      currentLightboxIdx = ((index % 10) + 10) % 10;
+      renderLightbox();
+      lightboxModal.classList.add("open");
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.remove("open");
+    }
+
+    function moveLightbox(step) {
+      currentLightboxIdx = ((currentLightboxIdx + step) % 10 + 10) % 10;
+      renderLightbox();
+    }
+
+    document.getElementById("btn-lb-close").addEventListener("click", closeLightbox);
+    document.getElementById("btn-lb-prev").addEventListener("click", () => moveLightbox(-1));
+    document.getElementById("btn-lb-next").addEventListener("click", () => moveLightbox(1));
+    lightboxModal.addEventListener("click", (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+
+    /* =========================================================================
+       MODAL TÙY CHỈNH TÊN & LỜI CHÚC (ẨN MỜ GÓC DƯỚI PHẢI)
+       ========================================================================= */
+    const customizerModal = document.getElementById("customizer-modal");
+    const inpRecipient = document.getElementById("inp-recipient");
+    const inpPasscodes = document.getElementById("inp-passcodes");
+    const inpHint = document.getElementById("inp-hint");
+    const inpMessage = document.getElementById("inp-message");
+    const inpSignature = document.getElementById("inp-signature");
+
+    function openCustomizer() {
+      inpRecipient.value = activeConfig.recipientName;
+      inpPasscodes.value = activeConfig.passcodes.join(", ");
+      inpHint.value = activeConfig.passcodeHint;
+      inpMessage.value = activeConfig.message;
+      inpSignature.value = activeConfig.signature;
+      customizerModal.classList.add("open");
+    }
+
+    function closeCustomizer() {
+      customizerModal.classList.remove("open");
+    }
+
+    function readCustomizerForm() {
+      const codes = inpPasscodes.value
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => /^\d{4}$/.test(s));
+
+      return {
+        recipientName: inpRecipient.value.trim() || CONFIG.recipientName,
+        passcodes: codes.length > 0 ? codes : [...CONFIG.passcodes],
+        passcodeHint: inpHint.value.trim() || CONFIG.passcodeHint,
+        message: inpMessage.value.trim() || CONFIG.message,
+        signature: inpSignature.value.trim() || CONFIG.signature
+      };
+    }
+
+    document.getElementById("btn-stealth-edit").addEventListener("click", openCustomizer);
+    document.getElementById("btn-close-customizer").addEventListener("click", closeCustomizer);
+    customizerModal.addEventListener("click", (e) => {
+      if (e.target === customizerModal) closeCustomizer();
+    });
+
+    document.getElementById("btn-save-config").addEventListener("click", () => {
+      const updated = readCustomizerForm();
+      activeConfig = { ...activeConfig, ...updated };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      } catch (e) {}
+      applyConfigToUI();
+      if (currentScreen === "letter") startLetterTypewriter();
+      closeCustomizer();
+      showToast("Đã cập nhật tên & lời chúc!");
+    });
+
+    document.getElementById("btn-reset-config").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      activeConfig = cloneDefaultConfig();
+      openCustomizer();
+      applyConfigToUI();
+      if (currentScreen === "letter") startLetterTypewriter();
+      showToast("Đã khôi phục theo giá trị gốc trong code.");
+    });
+
+    document.getElementById("btn-copy-config").addEventListener("click", () => {
+      const updated = readCustomizerForm();
+      const photosText = activeConfig.photos
+        .map((p) => `        { url: ${JSON.stringify(p.url)}, caption: ${JSON.stringify(p.caption)} }`)
+        .join(",\n");
+
+      const snippet =
+`    const CONFIG = {
+      recipientName: ${JSON.stringify(updated.recipientName)},
+      passcodes: ${JSON.stringify(updated.passcodes)},
+      passcodeHint: ${JSON.stringify(updated.passcodeHint)},
+      message: ${JSON.stringify(updated.message)},
+      signature: ${JSON.stringify(updated.signature)},
+      photos: [
+${photosText}
+      ]
+    };`;
+
+      const tempArea = document.createElement("textarea");
+      tempArea.value = snippet;
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Đã sao chép khối CONFIG để dán vào code!");
+      } catch (e) {
+        showToast("Không thể sao chép tự động.");
+      }
+      document.body.removeChild(tempArea);
+    });
+
+    /* =========================================================================
+       CANVAS TUYẾT RƠI LẤP LÁNH & BƯỚM PHÁT SÁNG BAY NHẸ
+       ========================================================================= */
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let cw = 0;
+    let ch = 0;
+    let snowDrops = [];
+    let glowButterflies = [];
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      fxCanvas.width = Math.floor(cw * dpr);
+      fxCanvas.height = Math.floor(ch * dpr);
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function setupParticles() {
+      const totalSnow = cw < 640 ? 52 : 90;
+      snowDrops = Array.from({ length: totalSnow }, () => ({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        r: 1.1 + Math.random() * 2.5,
+        vy: 0.55 + Math.random() * 1.25,
+        sway: 0.35 + Math.random() * 0.9,
+        freq: 0.008 + Math.random() * 0.014,
+        phase: Math.random() * Math.PI * 2,
+        twinkle: Math.random() * Math.PI * 2
+      }));
+
+      const colors = ["#f472b6", "#fde68a", "#c4b5fd", "#7dd3fc"];
+      const totalButterflies = cw < 640 ? 4 : 6;
+      glowButterflies = Array.from({ length: totalButterflies }, (_, i) => ({
+        x: (cw / (totalButterflies + 1)) * (i + 1),
+        baseY: ch * (0.2 + Math.random() * 0.48),
+        y: ch * 0.35,
+        vx: (i % 2 === 0 ? 1 : -1) * (0.38 + Math.random() * 0.45),
+        wing: Math.random() * Math.PI * 2,
+        float: Math.random() * Math.PI * 2,
+        size: cw < 640 ? 8.5 : 10.5,
+        color: colors[i % colors.length]
+      }));
+    }
+
+    function renderButterfly(b) {
+      const flap = Math.max(0.24, Math.abs(Math.sin(b.wing)));
+      const span = flap * b.size;
+
+      fxCtx.save();
+      fxCtx.translate(b.x, b.y);
+      fxCtx.shadowColor = b.color;
+      fxCtx.shadowBlur = 12;
+      fxCtx.fillStyle = b.color;
+      fxCtx.globalAlpha = 0.84;
+
+      fxCtx.beginPath();
+      fxCtx.ellipse(-span * 0.65, -b.size * 0.18, span * 0.72, b.size * 0.46, -0.35, 0, Math.PI * 2);
+      fxCtx.fill();
+
+      fxCtx.beginPath();
+      fxCtx.ellipse(span * 0.65, -b.size * 0.18, span * 0.72, b.size * 0.46, 0.35, 0, Math.PI * 2);
+      fxCtx.fill();
+
+      fxCtx.shadowBlur = 0;
+      fxCtx.fillStyle = "#ffffff";
+      fxCtx.beginPath();
+      fxCtx.ellipse(0, 0, 1.3, b.size * 0.38, 0, 0, Math.PI * 2);
+      fxCtx.fill();
+      fxCtx.restore();
+    }
+
+    function animateAtmosphere() {
+      fxCtx.clearRect(0, 0, cw, ch);
+
+      for (let i = 0; i < snowDrops.length; i++) {
+        const s = snowDrops[i];
+        s.y += s.vy;
+        s.phase += s.freq;
+        s.twinkle += 0.045;
+        s.x += Math.sin(s.phase) * s.sway;
+
+        if (s.y > ch - 10) {
+          s.y = -6;
+          s.x = Math.random() * cw;
+        }
+        if (s.x < -8) s.x = cw + 8;
+        if (s.x > cw + 8) s.x = -8;
+
+        const alpha = 0.35 + ((Math.sin(s.twinkle) + 1) * 0.5) * 0.55;
+        fxCtx.beginPath();
+        fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        fxCtx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+        fxCtx.fill();
+      }
+
+      for (let i = 0; i < glowButterflies.length; i++) {
+        const b = glowButterflies[i];
+        b.wing += 0.18;
+        b.float += 0.02;
+        b.x += b.vx + Math.cos(b.float * 0.65) * 0.28;
+        b.y = b.baseY + Math.sin(b.float) * 24;
+
+        if (b.x < 22) {
+          b.x = 22;
+          b.vx = Math.abs(b.vx);
+        } else if (b.x > cw - 22) {
+          b.x = cw - 22;
+          b.vx = -Math.abs(b.vx);
+        }
+
+        renderButterfly(b);
+      }
+
+      requestAnimationFrame(animateAtmosphere);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      setupParticles();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyConfigToUI();
+      resizeCanvas();
+      setupParticles();
+      animateAtmosphere();
+    });
+  </script>
+</body>
+</html>
